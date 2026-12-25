@@ -1,0 +1,24 @@
+# Standard-PL, normal likelihood
+model{
+    for(i in 1:N){
+        m9[i] ~ dnorm(mu0[i], m11[i]*taub0)
+        mu0[i] <- bkgd+women*m2[i]+men*m21[i]+age*m16[i]+
+              st[m1[i]]+sl1*(d[i]-x0)*step(ld1-d[i])+step(d[i]-ld1)*(sl1*(ld1-x0)+sl2*(d[i]-ld1))
+        m6[i] ~ dnorm(d[i], taud[i])
+        taud[i] <- m8[i]*taud0
+        d[i] ~ dnorm(0.001, 0.001)
+    }
+    for(j in 1:J){
+        st[j] ~ dnorm(0, tau_st)
+    }
+    women ~ dnorm(0, 1)
+    men ~ dnorm(0, 1)
+    age ~ dnorm(0, 1)
+    bkgd ~ dnorm(4.5, 0.4444)T(0,10)
+    sl1 ~ dnorm(0, 6.25)T(0,)
+    sl2 ~ dnorm(0, 0.16)T(0,)
+    ld1 ~ dnorm(0.001,0.001)T(bp_lo, bp_hi)
+    taub0 ~ dgamma(0.01,0.01)
+    taud0 <- taud0_fixed
+    tau_st ~ dgamma(0.01,0.01)
+}

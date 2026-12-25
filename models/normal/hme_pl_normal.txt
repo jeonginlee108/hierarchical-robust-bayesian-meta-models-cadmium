@@ -1,0 +1,36 @@
+# HME-PL, normal likelihood
+model{
+    for(i in 1:N){
+        m9[i] ~ dnorm(mu0[i], m11[i]*taub0)
+        z[i] ~ dbern(p[i])
+        mu01[i] <- bkgd1+women*m2[i]+men*m21[i]+age*m16[i]+
+              st[m1[i]]+sl1*(d[i]-x0)*step(ld1-d[i])+step(d[i]-ld1)*(sl1*(ld1-x0)+sl2*(d[i]-ld1))
+        mu02[i] <- bkgd2+women*m2[i]+men*m21[i]+age*m16[i]+
+              st[m1[i]]+sl3*(d[i]-x0)*step(ld2-d[i])+step(d[i]-ld2)*(sl3*(ld2-x0)+sl4*(d[i]-ld2))
+        logit_gate[i] <- alpha + beta*m16[i]
+        p[i] <- exp(logit_gate[i])/(1 + exp(logit_gate[i]))
+        mu0[i] <- mu01[i]*z[i] + mu02[i]*(1 - z[i])
+        m6[i] ~ dnorm(d[i], taud[i])
+        taud[i] <- m8[i]*taud0
+        d[i] ~ dnorm(0.001, 0.001)
+    }
+    for(j in 1:J){
+        st[j] ~ dnorm(0, tau_st)
+    }
+    women ~ dnorm(0, 1)
+    men ~ dnorm(0, 1)
+    age ~ dnorm(0, 1)
+    bkgd1 ~ dnorm(4.5, 0.4444)T(0,10)
+    bkgd2 ~ dnorm(4.5, 0.4444)T(0, bkgd1)
+    alpha ~ dnorm(0, 0.16)
+    beta ~ dnorm(0, 0.16)
+    sl1 ~ dnorm(0, 6.25)T(0,)
+    sl2 ~ dnorm(0, 0.16)T(0,)
+    sl3 ~ dnorm(0, 6.25)T(0,)
+    sl4 ~ dnorm(0, 0.16)T(0,)
+    ld1 ~ dnorm(0.001,0.001)T(bp_lo, bp_hi)
+    ld2 ~ dnorm(0.001,0.001)T(bp_lo, bp_hi)
+    taub0 ~ dgamma(0.01,0.01)
+    taud0 <- taud0_fixed
+    tau_st ~ dgamma(0.01,0.01)
+}

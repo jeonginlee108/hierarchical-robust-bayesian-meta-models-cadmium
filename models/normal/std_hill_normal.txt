@@ -1,0 +1,25 @@
+# Standard-Hill, normal likelihood
+model{
+    for( i in 1:N){
+        m9[i] ~ dnorm(mu0[i], m11[i]*taub0)
+        hd[i] <- max(d[i] + 2.66, 0.0001)
+        mu0[i] <- bkgd+women*m2[i]+men*m21[i]+age*m16[i]+
+              st[m1[i]]+amp*(pow(hd[i],eta)/(pow(hd[i],eta)+pow(ed50,eta)))
+        m6[i] ~ dnorm(d[i],taud[i])
+        taud[i]<-m8[i]*taud0
+        d[i] ~ dnorm(0.001,0.001)
+    }
+    for(j in 1:J){
+        st[j] ~ dnorm(0,tau_st)
+    }
+    bkgd ~ dnorm(4.5, 0.4444)T(0,10)
+    amp ~ dnorm(0, 0.04)T(0,20)
+    eta ~ dnorm(0, 0.0025)T(0,50)
+    ed50 ~ dnorm(0.001,0.001)I(0,10)
+    taub0 ~ dgamma(0.01,0.01)
+    taud0 <- taud0_fixed
+    tau_st ~ dgamma(0.01,0.01)
+    women ~ dnorm(0, 1)
+    men ~ dnorm(0, 1)
+    age ~ dnorm(0, 1)
+}
